@@ -3,7 +3,7 @@ const CACHE = 'dw-cache-v2';
 const ASSETS = [
   './', './index.html', './css/style.css',
   './js/storage.js', './js/notify.js', './js/app.js',
-  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'
+  './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
 
 self.addEventListener('install', e => {
