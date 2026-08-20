@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每日工作台</title>
+<meta name="description" content="记录每天要做的事，按计划时间提醒你，每天监督你的完成情况。">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="authView" class="auth-view">
+  <div class="auth-card">
+    <div class="auth-logo">✓</div>
+    <h1>每日工作台</h1>
+    <p class="auth-sub">记录每天要做的事 · 到点提醒 · 每天监督</p>
+    <input id="aUser" type="text" placeholder="用户名" autocomplete="username" maxlength="20">
+    <input id="aPass" type="password" placeholder="密码（至少 4 位）" autocomplete="current-password">
+    <div id="authErr" class="auth-err"></div>
+    <button id="aSubmit" class="btn primary auth-btn">登 录</button>
+    <button id="aSwitch" class="btn ghost auth-switch">没有账号？立即注册</button>
+    <p class="auth-tip">数据保存在本机浏览器中<br>（多设备互通需要云端部署，见使用指南）</p>
+  </div>
+</div>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">✓</span>
+      <div>
+        <h1>每日工作台</h1>
+        <p id="clock" class="clock">--:--</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="userBadge" class="user-badge" title="当前账号"></span>
+      <button id="btnLogout" class="icon-btn" title="退出登录">⎋</button>
+      <button id="btnNotif" class="icon-btn" title="提醒开关">🔔</button>
+      <button id="btnSettings" class="icon-btn" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="today" class="tab active">今日</button>
+    <button data-tab="plan" class="tab">计划</button>
+    <button data-tab="stats" class="tab">统计</button>
+    <button data-tab="settings" class="tab">设置</button>
+  </nav>
+
+  <main>
+    <!-- 今日 -->
+    <section id="tab-today" class="tab-panel active">
+      <div class="date-nav">
+        <button id="prevDay" class="date-btn" aria-label="前一天">‹</button>
+        <button id="btnToday" class="date-label" title="回到今天"></button>
+        <button id="nextDay" class="date-btn" aria-label="后一天">›</button>
+      </div>
+      <div class="progress-card">
+        <div class="progress-text">
+          <span id="progressLabel">今天已完成 0 / 0</span>
+          <span id="progressPct" class="pct">0%</span>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+      <div id="timeline" class="timeline"></div>
+      <div id="emptyToday" class="empty hidden">这一天还没有安排，点下方按钮添加任务 📝</div>
+      <button id="fabAdd" class="fab">＋ 添加任务</button>
+    </section>
+
+    <!-- 计划 -->
+    <section id="tab-plan" class="tab-panel">
+      <div class="section-head">
+        <h2>未来计划</h2>
+        <button id="btnPlanAdd" class="btn small">＋ 新建</button>
+      </div>
+      <div id="planList" class="plan-list"></div>
+      <div id="emptyPlan" class="empty hidden">还没有未来的计划，点「新建」添加 🗓️</div>
+    </section>
+
+    <!-- 统计 -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="stats-grid">
+        <div class="stat-card ring-card">
+          <svg id="ringSvg" class="ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle id="ringFill" class="ring-fill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-center">
+            <b id="ringPct">0%</b>
+            <span>今日完成率</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <b id="statStreak" class="num">0</b>
+          <span>连续打卡（天）</span>
+        </div>
+        <div class="stat-card">
+          <b id="statDone" class="num">0</b>
+          <span>本周已完成</span>
+        </div>
+      </div>
+      <div class="week-card">
+        <h3>近 7 天完成情况</h3>
+        <div id="weekChart" class="week-chart"></div>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-head"><h2>设置</h2></div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div><b>到点提醒</b><p class="muted">开启后到点会弹出通知和提示音</p></div>
+          <label class="switch"><input type="checkbox" id="setNotif"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <div><b>提示音</b><p class="muted">到点播放提示音</p></div>
+          <label class="switch"><input type="checkbox" id="setSound"><span></span></label>
+        </div>
+        <div class="setting-row">
+          <div><b>默认提前提醒</b><p class="muted">新建任务时的默认提醒时间</p></div>
+          <select id="setDefaultRemind">
+            <option value="0">准时</option>
+            <option value="5">提前 5 分钟</option>
+            <option value="10">提前 10 分钟</option>
+            <option value="15">提前 15 分钟</option>
+            <option value="30">提前 30 分钟</option>
+            <option value="60">提前 1 小时</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-head sub"><h3>数据</h3></div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div><b>导出数据</b><p class="muted">保存为 JSON 文件，用于备份</p></div>
+          <button id="btnExport" class="btn small">导出</button>
+        </div>
+        <div class="setting-row">
+          <div><b>导入数据</b><p class="muted">从备份文件恢复</p></div>
+          <button id="btnImport" class="btn small">导入</button>
+          <input type="file" id="importFile" accept=".json" hidden>
+        </div>
+        <div class="setting-row danger">
+          <div><b>清空全部数据</b><p class="muted">删除所有任务和记录，不可恢复</p></div>
+          <button id="btnClear" class="btn small danger-btn">清空</button>
+        </div>
+      </div>
+      <div class="section-head sub"><h3>关于</h3></div>
+      <div class="about">
+        <p>数据仅保存在本机浏览器中（localStorage），不会上传到任何服务器。</p>
+        <p>提示：部署到 HTTPS 后，可将本应用添加到手机主屏幕，获得系统级通知提醒。详见 README.md。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 任务编辑弹窗 -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <h2 id="modalTitle">添加任务</h2>
+    <form id="taskForm" autocomplete="off">
+      <input type="hidden" id="fId">
+      <label>任务标题 <input type="text" id="fTitle" required maxlength="100" placeholder="例如：晨跑 30 分钟"></label>
+      <div class="form-row">
+        <label>日期 <input type="date" id="fDate" required></label>
+        <label>开始时间 <input type="time" id="fStart" required></label>
+      </div>
+      <div class="form-row">
+        <label>结束时间 <input type="time" id="fEnd"></label>
+        <label>优先级
+          <select id="fPriority">
+            <option value="medium">中</option>
+            <option value="high">高</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>提前提醒
+          <select id="fRemind">
+            <option value="0">准时</option>
+            <option value="5">提前 5 分钟</option>
+            <option value="10">提前 10 分钟</option>
+            <option value="15">提前 15 分钟</option>
+            <option value="30">提前 30 分钟</option>
+            <option value="60">提前 1 小时</option>
+          </select>
+        </label>
+        <label>重复
+          <select id="fRepeat">
+            <option value="none">仅当天</option>
+            <option value="daily">每天</option>
+            <option value="weekdays">工作日</option>
+            <option value="weekly">每周</option>
+            <option value="monthly">每月</option>
+          </select>
+        </label>
+      </div>
+      <label>备注 <textarea id="fNote" rows="2" placeholder="可选"></textarea></label>
+      <div class="modal-actions">
+        <button type="button" id="btnCancel" class="btn ghost">取消</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 页面内提醒横幅 -->
+<div id="toast" class="toast hidden" role="alert"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
